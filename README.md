@@ -82,9 +82,24 @@ CREATE DATABASE github;
 
 ### Configuration
 
-Both services read a `config.yaml` in their working directory (each writes a `config.yaml.sample` on first run showing the exact shape expected).
+Each service can be configured with a YAML file, environment variables, a `.env` file, or any mix of them. Precedence, highest first:
 
-**`bot/config.yaml`:**
+1. Real environment variables
+2. A `.env` file in the service's working directory
+3. The YAML file (`bot/config.yaml` / `webserver/api-config.yaml`), which is optional
+
+Each service writes a `*.sample` YAML file on startup showing the exact shape expected, and each folder has a `.env.sample`. Blank env values are ignored, so they never wipe out a YAML value.
+
+**Bot** (`bot/config.yaml` or `OCTOFLOW_BOT_*`):
+
+| YAML key | Env var | Required |
+| --- | --- | --- |
+| `database_url` | `OCTOFLOW_BOT_DATABASE_URL` | yes |
+| `token` | `OCTOFLOW_BOT_TOKEN` | yes |
+| `api_url` (list) | `OCTOFLOW_BOT_API_URL` (comma-separated) | yes |
+| `proxy_url` | `OCTOFLOW_BOT_PROXY_URL` | no |
+| `omniplex_token` | `OCTOFLOW_BOT_OMNIPLEX_TOKEN` | no |
+| `dashboard_internal_secret` | `OCTOFLOW_BOT_DASHBOARD_INTERNAL_SECRET` | no |
 
 ```yaml
 database_url: postgres://user:pass@localhost/github
@@ -94,7 +109,16 @@ api_url:
 proxy_url: http://127.0.0.1:3219 # optional
 ```
 
-**`webserver/config.yaml`:**
+**Webserver** (`webserver/api-config.yaml` or `OCTOFLOW_API_*`):
+
+| YAML key | Env var | Required |
+| --- | --- | --- |
+| `token` | `OCTOFLOW_API_TOKEN` | yes |
+| `postgres_url` | `OCTOFLOW_API_POSTGRES_URL` | yes |
+| `port` | `OCTOFLOW_API_PORT` | yes |
+| `api_url` | `OCTOFLOW_API_API_URL` | yes |
+| `dashboard_internal_secret` | `OCTOFLOW_API_DASHBOARD_INTERNAL_SECRET` | no |
+| `admin_user_ids` | `OCTOFLOW_API_ADMIN_USER_IDS` | no |
 
 ```yaml
 token: your-discord-bot-token       # same bot token as above
@@ -103,7 +127,9 @@ port: ":19318"
 api_url: https://your-webserver-domain
 ```
 
-`bot/.env` also needs a bare `DATABASE_URL` — this is only used by `sqlx`'s compile-time query checking, not read at runtime.
+The two services use different prefixes because their `api_url` keys mean different things. That lets one shared `.env` (e.g. a compose `env_file`) configure both. For Docker: `docker run --env-file .env <image>`.
+
+`bot/.env` may also contain a bare `DATABASE_URL`. That one is only used by `sqlx`'s compile-time query checking and is never read at runtime.
 
 ### Compiling
 

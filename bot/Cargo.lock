@@ -230,6 +230,7 @@ version = "2.3.0"
 dependencies = [
  "chrono",
  "data-encoding",
+ "dotenvy",
  "env_logger",
  "futures-util",
  "indexmap",

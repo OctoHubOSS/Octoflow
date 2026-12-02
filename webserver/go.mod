@@ -1,6 +1,6 @@
 module github.com/OctoHubOSS/Octoflow/webserver
 
-go 1.22
+go 1.25
 
 require (
 	github.com/PlexiOSS/Keel v1.0.1
@@ -8,6 +8,7 @@ require (
 	github.com/go-chi/chi/v5 v5.1.0
 	github.com/go-playground/validator/v10 v10.22.0
 	github.com/jackc/pgx/v5 v5.6.0
+	github.com/joho/godotenv v1.5.1
 	github.com/json-iterator/go v1.1.12
 	golang.org/x/text v0.17.0
 	gopkg.in/yaml.v3 v3.0.1

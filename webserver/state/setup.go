@@ -13,7 +13,6 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 	"go.uber.org/zap"
 	"go.uber.org/zap/zapcore"
-	"gopkg.in/yaml.v3"
 )
 
 var (
@@ -65,24 +64,21 @@ func Setup() {
 
 	genconfig.GenConfig(config.Config{})
 
-	Logger.Info("Loading config", zap.String("file", configFile))
-	cfg, err := os.ReadFile(configFile)
+	Logger.Info("Loading config", zap.String("file", configFile), zap.String("envPrefix", config.EnvPrefix))
+	cfg, foundFile, foundDotenv, err := config.Load(configFile)
 
 	if err != nil {
-		Logger.Fatal("Could not read config file", zap.Error(err), zap.String("file", configFile))
+		Logger.Fatal("Could not load config", zap.Error(err))
 	}
 
-	err = yaml.Unmarshal(cfg, &Config)
-
-	if err != nil {
-		panic(err)
-	}
+	Config = cfg
+	Logger.Info("Config sources", zap.Bool(configFile, foundFile), zap.Bool(".env", foundDotenv))
 
 	Logger.Info("Validating config")
 	err = Validator.Struct(Config)
 
 	if err != nil {
-		Logger.Fatal("Config validation failed", zap.Error(err))
+		Logger.Fatal("Config validation failed (set it in "+configFile+" or as "+config.EnvPrefix+"<KEY> env vars)", zap.Error(err))
 	}
 
 	Logger.Info("Connecting to service [postgres]")
